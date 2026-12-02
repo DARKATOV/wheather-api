@@ -25,6 +25,10 @@
       <img src="assets/favicon.svg" alt="" width="32" height="32">
       <span>Meteo</span>
     </a>
+    <div class="units" role="group" aria-label="Unidades">
+      <button type="button" class="unit" data-units="metric" aria-pressed="true">°C</button>
+      <button type="button" class="unit" data-units="imperial" aria-pressed="false">°F</button>
+    </div>
   </header>
 
   <main id="main" class="wrap">
@@ -57,6 +61,10 @@
           </form>
         </details>
       </div>
+      <nav class="recent" id="recent" aria-label="Ubicaciones recientes" hidden>
+        <span class="muted">Recientes:</span>
+        <ul id="recent-list"></ul>
+      </nav>
     </section>
 
     <p id="status" class="status" role="status" aria-live="polite"></p>
@@ -67,7 +75,13 @@
           <h1 id="place-name"></h1>
           <p class="muted" id="place-region"></p>
         </div>
-        <p class="muted now-time" id="place-time"></p>
+        <div class="now-side">
+          <p class="muted now-time" id="place-time"></p>
+          <button type="button" class="chip chip-small" id="share">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7c0 .3 0 .5.1.8L8.4 11.2a3 3 0 1 0 0 3.6l6.7 3.4A3 3 0 1 0 18 16z"/></svg>
+            <span>Compartir</span>
+          </button>
+        </div>
       </header>
       <div class="now-main">
         <div class="now-icon" id="now-icon"></div>
@@ -75,6 +89,7 @@
         <div>
           <p class="now-desc" id="now-desc"></p>
           <p class="muted" id="now-feels"></p>
+          <p class="muted" id="now-range"></p>
         </div>
       </div>
       <dl class="metrics">
@@ -86,6 +101,16 @@
         <div><dt>Precipitación</dt><dd id="m-precip"></dd></div>
       </dl>
     </article>
+
+    <section id="hours" class="card" aria-labelledby="hours-title" hidden>
+      <h2 id="hours-title">Próximas 24 horas</h2>
+      <ol class="hours" id="hours-list" tabindex="0" aria-label="Previsión por horas, desplazable"></ol>
+    </section>
+
+    <section id="days" class="card" aria-labelledby="days-title" hidden>
+      <h2 id="days-title">Próximos 7 días</h2>
+      <ol class="days" id="days-list"></ol>
+    </section>
   </main>
 
   <footer class="wrap foot">

@@ -20,6 +20,19 @@ export const CURRENT_FIELDS = [
   'uv_index',
 ];
 
+export const HOURLY_FIELDS = ['temperature_2m', 'precipitation_probability', 'weather_code', 'is_day'];
+
+export const DAILY_FIELDS = [
+  'weather_code',
+  'temperature_2m_max',
+  'temperature_2m_min',
+  'precipitation_probability_max',
+  'precipitation_sum',
+  'uv_index_max',
+  'sunrise',
+  'sunset',
+];
+
 /** Error raised for network failures and non-2xx responses. */
 export class ApiError extends Error {
   constructor(message, { status = 0, cause } = {}) {
@@ -38,6 +51,8 @@ export function buildForecastUrl({ latitude, longitude }, { units = 'metric' } =
     latitude: latitude.toFixed(4),
     longitude: longitude.toFixed(4),
     current: CURRENT_FIELDS.join(','),
+    hourly: HOURLY_FIELDS.join(','),
+    daily: DAILY_FIELDS.join(','),
     timezone: 'auto',
     forecast_days: '7',
   });
@@ -103,7 +118,7 @@ export function toPlace(result) {
   };
 }
 
-/** Fetches current conditions (and the forecast, see forecast.js). */
+/** Fetches current conditions, the next hours and the next 7 days. */
 export async function fetchForecast(place, { units, ...options } = {}) {
   return getJson(buildForecastUrl(place, { units }), options);
 }
