@@ -13,6 +13,11 @@ export default [
     languageOptions: { globals: globals.node },
   },
   {
+    // page.evaluate() callbacks run in the browser
+    files: ['tests/e2e/**/*.js'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
+  {
     rules: {
       'no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
       eqeqeq: ['error', 'smart'],
