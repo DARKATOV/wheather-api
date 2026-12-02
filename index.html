@@ -1,51 +1,122 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="es">
 <head>
- <meta charset='utf-8'>
- <meta http-equiv='X-UA-Compatible' content='IE=edge'>
- <title>Wheather-Api</title>
- <meta name='viewport' content='width=device-width, initial-scale=1'>
- <link rel='stylesheet' type='text/css' media='screen' href='style.css'>
- <link href="https://fonts.googleapis.com/css2?family=Dancing+Script&display=swap" rel="stylesheet">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meteo · El tiempo con Open-Meteo</title>
+  <meta name="description" content="El tiempo actual de cualquier ciudad, tu ubicación o unas coordenadas, con datos de Open-Meteo. Proyecto de portfolio de Ato Pérez.">
+  <meta name="theme-color" content="#0e0e10">
+  <meta property="og:title" content="Meteo · El tiempo con Open-Meteo">
+  <meta property="og:description" content="Busca una ciudad, usa tu ubicación o escribe coordenadas.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@700;800&display=swap">
+  <link rel="preconnect" href="https://api.open-meteo.com">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="src/main.js"></script>
 </head>
-<body>
-    <div id="input1">
-        <form>
-            <label for="latitud"> Search by longitud y latitud</label><br><br>
-            <input id="latitud" type="number" id="latitud" size="50" placeholder="latitud">
-            <input id="longitud" type="number" id="longitud" size="50" placeholder="longitud">
-            <button id="searchByCoords"> Search </button> <br><br>
-        </form>
-        <br><br>
-        <img id="imgLati" src="fa3381661a3ff415a8a987db4f195c71.png">
-    </div>
-    <br><br>
-    <div id="input2">
-        <form>
-            <label for="city"> Search by city name</label><br><br>
-            <input id="city" type="text" id="city" size="50" placeholder="city">
-            <button id="searchByCity"> Search </button>
-        </form>
-    </div>
-    <br><br>
-    <div id="input3">
-        <form>
-            <label for="GPS"> Search by GPS</label><br><br>
-            <button id="searchByGPS"> Search </button>
-        </form>
-    </div>
-    <br><br>
-    <div id="cityName"></div>
-    <div id="icon"></div>
-    <div id="lon&lat"></div>
-    <div id="datetime"></div>
-    <div id="temp"></div>
-    <div id="precip"></div>
-    <div id="uv"></div>
-    <div id="clouds"></div>
-    
+<body data-sky="cloudy-day">
+  <div class="sky" aria-hidden="true"></div>
+  <a class="skip" href="#main">Saltar al contenido</a>
 
-    <div id="description"></div>
-    <script src='script.js'></script>
+  <header class="topbar wrap">
+    <a class="brand" href="./" aria-label="Meteo, inicio">
+      <img src="assets/favicon.svg" alt="" width="32" height="32">
+      <span>Meteo</span>
+    </a>
+    <div class="units" role="group" aria-label="Unidades">
+      <button type="button" class="unit" data-units="metric" aria-pressed="true">°C</button>
+      <button type="button" class="unit" data-units="imperial" aria-pressed="false">°F</button>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="finder" aria-label="Buscar ubicación">
+      <form class="search" role="search" id="search-form" autocomplete="off">
+        <label for="search" class="sr">Buscar una ciudad</label>
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.3 4.3-1.4 1.4-4.3-4.3A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"/></svg>
+        <input id="search" type="search" placeholder="Busca una ciudad…" role="combobox"
+               aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions" spellcheck="false">
+        <ul id="suggestions" class="suggestions" role="listbox" aria-label="Sugerencias" hidden></ul>
+      </form>
+      <div class="finder-actions">
+        <button type="button" class="chip" id="locate">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm1-6v2.06A8 8 0 0 1 19.94 11H22v2h-2.06A8 8 0 0 1 13 19.94V22h-2v-2.06A8 8 0 0 1 4.06 13H2v-2h2.06A8 8 0 0 1 11 4.06V2h2zm-1 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/></svg>
+          Mi ubicación
+        </button>
+        <details class="coords" id="coords">
+          <summary class="chip">Coordenadas</summary>
+          <form id="coords-form" class="coords-form" novalidate>
+            <div class="field">
+              <label for="lat">Latitud</label>
+              <input id="lat" name="lat" inputmode="decimal" placeholder="42,88" aria-describedby="coords-error">
+            </div>
+            <div class="field">
+              <label for="lon">Longitud</label>
+              <input id="lon" name="lon" inputmode="decimal" placeholder="−8,54" aria-describedby="coords-error">
+            </div>
+            <button type="submit" class="btn">Ver el tiempo</button>
+            <p id="coords-error" class="field-error" role="alert"></p>
+          </form>
+        </details>
+      </div>
+      <nav class="recent" id="recent" aria-label="Ubicaciones recientes" hidden>
+        <span class="muted">Recientes:</span>
+        <ul id="recent-list"></ul>
+      </nav>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+
+    <article id="now" class="card now" aria-labelledby="place-name" hidden>
+      <header class="now-head">
+        <div>
+          <h1 id="place-name"></h1>
+          <p class="muted" id="place-region"></p>
+        </div>
+        <div class="now-side">
+          <p class="muted now-time" id="place-time"></p>
+          <button type="button" class="chip chip-small" id="share">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7c0 .3 0 .5.1.8L8.4 11.2a3 3 0 1 0 0 3.6l6.7 3.4A3 3 0 1 0 18 16z"/></svg>
+            <span>Compartir</span>
+          </button>
+        </div>
+      </header>
+      <div class="now-main">
+        <div class="now-icon" id="now-icon"></div>
+        <p class="now-temp" id="now-temp"></p>
+        <div>
+          <p class="now-desc" id="now-desc"></p>
+          <p class="muted" id="now-feels"></p>
+          <p class="muted" id="now-range"></p>
+        </div>
+      </div>
+      <dl class="metrics">
+        <div><dt>Humedad</dt><dd id="m-humidity"></dd></div>
+        <div><dt>Viento</dt><dd id="m-wind"></dd></div>
+        <div><dt>Índice UV</dt><dd id="m-uv"></dd></div>
+        <div><dt>Nubes</dt><dd id="m-clouds"></dd></div>
+        <div><dt>Presión</dt><dd id="m-pressure"></dd></div>
+        <div><dt>Precipitación</dt><dd id="m-precip"></dd></div>
+      </dl>
+    </article>
+
+    <section id="hours" class="card" aria-labelledby="hours-title" hidden>
+      <h2 id="hours-title">Próximas 24 horas</h2>
+      <ol class="hours" id="hours-list" tabindex="0" aria-label="Previsión por horas, desplazable"></ol>
+    </section>
+
+    <section id="days" class="card" aria-labelledby="days-title" hidden>
+      <h2 id="days-title">Próximos 7 días</h2>
+      <ol class="days" id="days-list"></ol>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <p>Datos: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> (CC BY 4.0) ·
+      Hecho por <a href="https://atoperez.dev" rel="author">Ato Pérez</a> ·
+      <a href="https://github.com/DARKATOV/wheather-api">Código</a></p>
+  </footer>
 </body>
 </html>
