@@ -1,0 +1,31 @@
+{
+ "results": [
+  {
+   "id": 3117735,
+   "name": "Madrid",
+   "latitude": 40.4165,
+   "longitude": -3.70256,
+   "country_code": "ES",
+   "admin1": "Comunidad de Madrid",
+   "country": "España"
+  },
+  {
+   "id": 4164138,
+   "name": "Madrid",
+   "latitude": 25.9,
+   "longitude": -97.1,
+   "country_code": "US",
+   "admin1": "Texas",
+   "country": "Estados Unidos"
+  },
+  {
+   "id": 3675707,
+   "name": "Madrid",
+   "latitude": 4.73245,
+   "longitude": -74.26419,
+   "country_code": "CO",
+   "admin1": "Cundinamarca",
+   "country": "Colombia"
+  }
+ ]
+}
